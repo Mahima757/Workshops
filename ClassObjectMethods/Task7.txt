@@ -1,0 +1,73 @@
+Task 7 - Research Activity
+Option A: How constructors help software development
+
+A constructor is the code that runs when an object is created. The .NET runtime
+calls it whenever a new instance of a class or struct is made, and it shares the
+type's name and has no return type. Its main job is OBJECT INITIALIZATION. Every
+field gets a valid starting value before any other code can touch the object.
+That supports CODE RELIABILITY: if BankAccount only has a constructor that takes
+an owner and a balance, you can't write "new BankAccount()" and end up with an
+account that has no owner. Microsoft states the purpose directly: constructors
+let you make sure an instance is valid at the moment it is created. Because the
+checks run once at creation, the class doesn't depend on every caller
+remembering to set fields afterwards. That is where "default-value bugs" come
+from, such as a null name or a balance of 0 that nobody meant to set.
+Constructors also run in a fixed order, which makes their behaviour predictable.
+Fields first get default values and field initializers run. Then the base class
+constructors run, from Object down to the direct base, followed by the type's
+own constructor and finally any object initializers.
+
+Constructors also help MAINTAINABILITY by keeping setup in one place. Suppose a
+new rule says every account must also record its opening date. You change the
+constructor once instead of editing every line that creates an account. Related
+types can reuse this setup through constructor chaining, where a derived class
+passes its arguments up to the base class constructor with ": base(...)".
+Constructors also help you understand objects in general. Each "new" call
+produces a separate object with its own instance fields, so every object needs
+its own consistent starting state.
+
+
+Real-world use cases
+
+1. BankAccount - requires an owner and an opening balance, and rejects negative
+   values. An invalid account can't exist.
+
+   public class BankAccount
+   {
+       public string Owner { get; }
+       public decimal Balance { get; private set; }
+
+       public BankAccount(string owner, decimal openingBalance)
+       {
+           if (string.IsNullOrWhiteSpace(owner))
+               throw new ArgumentException("Owner is required.");
+           if (openingBalance < 0)
+               throw new ArgumentOutOfRangeException(nameof(openingBalance), "Balance cannot be negative.");
+           Owner = owner;
+           Balance = openingBalance;
+       }
+   }
+
+2. HttpRequest - requires a URL and a method (GET, POST, ...). Optional headers
+   start as an empty collection, a sensible default, so later code never hits a
+   NullReferenceException when it adds a header.
+
+3. GameCharacter - requires a name, level and health. The constructor rejects
+   health <= 0, so a character can never spawn already "dead" and cause bugs in
+   the game loop.
+
+4. Database Connection - takes a connection string and validates it before the
+   object exists. If the string is malformed, the error shows up immediately
+   where the connection is created. Otherwise it would surface later as a
+   confusing failure on the first query.
+
+
+Resources
+
+- Constructors (Microsoft Learn):
+  https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/constructors
+- Classes and objects (Microsoft Learn):
+  https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/object-oriented/objects
+- Object-oriented programming (Microsoft Learn):
+  https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/object-oriented/
+- Week 4 Lecture Notes (Application Development)
